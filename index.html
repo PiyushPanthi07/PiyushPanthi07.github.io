@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Piyush Panthi · AI-enabled Data Analyst Transitioning into Analytics Engineering</title>
-<meta name="description" content="Piyush Panthi: AI-enabled data analyst transitioning into analytics engineering, focused on financial-services analytics. Snowflake and BigQuery warehouses, SQL, Python, Power BI and Tableau, with Claude in the workflow.">
+<title>Piyush Panthi · AI-enabled Data Analyst Transitioning into an Analytics Engineer</title>
+<meta name="description" content="Piyush Panthi: AI-enabled data analyst transitioning into an analytics engineer, focused on financial-services analytics. Snowflake and BigQuery warehouses, SQL, Python, Power BI and Tableau, with Claude in the workflow.">
 <meta property="og:title" content="Piyush Panthi · AI-enabled Data Analyst">
 <meta property="og:description" content="Where engineering meets business logic, powered by an analytical mindset and a touch of AI.">
 <meta property="og:image" content="https://piyushpanthi07.github.io/assets/img/avatar-hero.webp">
@@ -379,7 +379,7 @@
   .q-meta.show { opacity: 1; }
   .q-meta b { color: #5fcf9a; }
 
-  .erd { position: relative; margin-top: 44px; display: flex; justify-content: space-between; align-items: stretch; }
+  .erd { position: relative; margin: 44px auto 0; max-width: 1200px; display: flex; justify-content: space-between; align-items: stretch; }
   .erd-col { position: relative; z-index: 1; width: min(400px, 31%); display: flex; flex-direction: column; justify-content: space-between; gap: 34px; }
   .erd-col--c { width: min(290px, 24%); justify-content: center; }
   .erd-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
@@ -421,7 +421,7 @@
   .tbl::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60px; pointer-events: none; opacity: 0;
     background: linear-gradient(transparent, rgba(217,119,87,.22), transparent); }
   .tbl.in::after { animation: scan 1.2s var(--ease) .15s; }
-  .erd-hint { margin: 22px 0 0; font: 600 12.5px var(--mono); color: var(--muted); }
+  .erd-hint { margin: 22px auto 0; max-width: 1200px; font: 600 12.5px var(--mono); color: var(--muted); }
 
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(95,207,154,0); } }
@@ -574,7 +574,7 @@
 
 <main id="main">
 <section class="hero" id="hero" aria-label="Introduction">
-  <span class="kicker"><svg class="ic ic-f"><use href="#i-claude"/></svg><span>AI-enabled <b>Data Analyst</b> transitioning into <b>Analytics Engineering</b></span></span>
+  <span class="kicker"><svg class="ic ic-f"><use href="#i-claude"/></svg><span>AI-enabled <b>Data Analyst</b> transitioning into an <b>Analytics Engineer</b></span></span>
   <canvas class="hero-net" id="net" aria-hidden="true"></canvas>
   <div class="avatar" id="avatar"><img src="assets/img/avatar-hero.webp" alt="Illustrated avatar of Piyush holding a laptop" width="850" height="1000" fetchpriority="high"></div>
 
@@ -610,7 +610,7 @@
     </div>
   </div>
   <div class="about rv" style="--rd:1">
-    <p class="about-lead">I'm Piyush Panthi, a data analyst transitioning into analytics engineering. I connect the dots between raw data and business decisions.</p>
+    <p class="about-lead">I'm Piyush Panthi, a data analyst transitioning into an analytics engineer. I connect the dots between raw data and business decisions.</p>
     <p>I integrate data from multiple sources, build pipelines, transform and model data, validate every data warehouse layer, and turn business logic and numbers into dashboards people act on. Engineered end to end, tested at every step, and documented for the people who rely on it.</p>
     <p>I completed a 3-month internship at Verve Advisory Private Limited, where I integrated <b>8M+ rows</b> into BigQuery and automated a live dashboard with <b>20+ KPIs</b> that cut manual reporting by <b>~70%</b>. I hold a <b>B.Tech in Artificial Intelligence &amp; Robotics</b> from MITS Gwalior (2026, CGPA 7.8) and have <b>two papers</b> published with Springer Nature.</p>
   </div>
@@ -884,42 +884,42 @@
       <h3>AML Transaction Monitoring</h3>
       <p>Snowflake pipeline (Bronze → Silver → Gold → Audit) over 2.7M+ transactions in a galaxy schema, with 4 config-driven AML rules and 3 Tableau dashboards.</p>
       <div class="nums"><div><b>6,351</b><span>alerts · 5.27% to SAR</span></div><div><b>47</b><span>DQ checks, 0 fail</span></div></div>
-      <div class="meta"><span>Snowflake</span><span>SQL</span><span>Tableau</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>Snowflake</span><span>SQL</span><span>Medallion architecture</span><span>Galaxy schema</span><span>Rule engine</span><span>Data quality checks</span><span>Tableau</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
     <a class="poster p-yellow rv" style="--rd:1" data-cat="eng" href="https://github.com/PiyushPanthi07/sql-data-warehouse-project" target="_blank" rel="noreferrer">
       <span class="num">02</span><span class="dom">Retail · DWH</span>
       <h3>SQL Data Warehouse</h3>
       <p>Bronze → Silver → Gold warehouse in BigQuery (ported from SQL Server) cleaning 6 CRM/ERP sources into a star schema, plus 13 analytics scripts.</p>
       <div class="nums"><div><b>2.35M</b><span>sales lines</span></div><div><b>0</b><span>orphan keys in Gold</span></div></div>
-      <div class="meta"><span>BigQuery</span><span>T-SQL</span><span>Python</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>BigQuery</span><span>SQL Server · T-SQL</span><span>Stored procedures</span><span>Medallion architecture</span><span>Star schema</span><span>Cloud Storage</span><span>Python</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
     <a class="poster p-blue rv" style="--rd:2" data-cat="bi" href="https://github.com/PiyushPanthi07/Finance-Profitability-Credit-Risk-Analytics-Power-BI-" target="_blank" rel="noreferrer">
       <span class="num">03</span><span class="dom">Credit risk</span>
       <h3>Profitability &amp; Credit Risk</h3>
       <p>3-page Power BI dashboard on a simulated ₹20.74B corporate loan book: snapshot-based balances, one calculation group and a 7-stage profit bridge.</p>
       <div class="nums"><div><b>44</b><span>DAX measures</span></div><div><b>18%</b><span>of book 30+ days past due</span></div></div>
-      <div class="meta"><span>Power BI</span><span>DAX</span><span>Star schema</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>Power BI</span><span>DAX</span><span>Calculation groups</span><span>Time intelligence</span><span>Star schema</span><span>Excel</span><span>PowerPoint</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
     <a class="poster p-claude rv" data-cat="stats" href="https://github.com/PiyushPanthi07/A-B-testing-regression-analysis-project" target="_blank" rel="noreferrer">
       <span class="num">04</span><span class="dom">Marketing</span>
       <h3>A/B Test: Facebook vs AdWords</h3>
       <p>Welch's t-test and regression on 365 days of campaigns. Facebook converted at a third of the cost, so the plan moves the budget split to 70/30.</p>
       <div class="nums"><div><b>$7.48</b><span>CPA vs $22.57</span></div><div><b>0.763</b><span>test R²</span></div></div>
-      <div class="meta"><span>Python</span><span>SciPy</span><span>scikit-learn</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>Python</span><span>Pandas · NumPy</span><span>SciPy</span><span>scikit-learn</span><span>Matplotlib · Seaborn</span><span>Hypothesis testing</span><span>Regression</span><span>Jupyter</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
     <a class="poster p-white rv" style="--rd:1" data-cat="bi" href="https://github.com/PiyushPanthi07/Sales-Customer-Analytics-Dashboard" target="_blank" rel="noreferrer">
       <span class="num">05</span><span class="dom">Retail BI</span>
       <h3>Sales &amp; Customer Analytics</h3>
       <p>Two linked Tableau dashboards on $2.3M of sales. Found discounted orders ran at −2.9% margin vs +29.5% without a discount.</p>
       <div class="nums"><div><b>$2.3M</b><span>sales analysed</span></div><div><b>+20.4%</b><span>YoY sales 2023</span></div></div>
-      <div class="meta"><span>Tableau</span><span>Star schema</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>Tableau</span><span>Star schema</span><span>Calculated fields</span><span>Table calculations</span><span>Dashboard actions</span><span>KPI development</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
     <a class="poster p-green rv" style="--rd:2" data-cat="bi" href="https://github.com/PiyushPanthi07/PhonePe-UPI-Analytics-Dashboard-Power-BI-" target="_blank" rel="noreferrer">
       <span class="num">06</span><span class="dom">Fintech · UPI</span>
       <h3>UPI Payments Dashboard</h3>
       <p>Power BI dashboard on 300K simulated UPI transactions with a Figma-designed UI, then an honest audit of where its own measures mislead.</p>
       <div class="nums"><div><b>₹3.47B</b><span>value tracked</span></div><div><b>96%</b><span>success rate</span></div></div>
-      <div class="meta"><span>Power BI</span><span>Power Query</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
+      <div class="meta"><span>Power BI</span><span>DAX</span><span>Power Query (M)</span><span>Time intelligence</span><span>Star schema</span><span>Figma</span><span>Excel</span><span class="go"><svg class="ic ic-s"><use href="#i-arrow"/></svg></span></div>
     </a>
   </div>
 </section>
