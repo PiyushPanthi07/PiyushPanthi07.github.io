@@ -72,15 +72,25 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
     animation: avatarIn 1s var(--ease) .5s forwards; filter: drop-shadow(0 24px 30px rgba(0,0,0,.18)); }
 
-  .pill { position: absolute; z-index: 4; left: var(--x); top: var(--y);
-    transform: translate(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * 1px)) rotate(var(--r, 0deg)); transition: transform .5s var(--ease); }
-  .pill > span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 999px;
-    background: var(--bg, var(--ink)); color: var(--fg, #fff); white-space: nowrap; box-shadow: 0 8px 18px -10px rgba(0,0,0,.55);
+  .tile { position: absolute; z-index: 4; left: var(--x); top: max(var(--y), 118px);
+    transform: translate(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * 1px)) rotate(var(--r, 0deg)); transition: transform .5s var(--ease), scale .25s var(--ease); }
+  .tile > span { display: grid; place-items: center; width: var(--tile, 72px); height: var(--tile, 72px); border-radius: 24%; color: var(--c, var(--ink));
+    background: #fff; border: 1px solid rgba(18,18,18,.16); box-shadow: 0 2px 4px rgba(18,18,18,.1), 0 16px 26px -12px rgba(18,18,18,.5);
     opacity: 0; transform: scale(.4); animation: pop .6s var(--ease) forwards, bob var(--t, 5s) ease-in-out infinite;
     animation-delay: calc(var(--i) * 90ms + 900ms), calc(var(--i) * 90ms + 1500ms); }
-  .pill .ic { width: 16px; height: 16px; }
-  .pill--claude > span { background: var(--claude); padding: 10px 16px; font-size: 15px; }
-  .pill--claude .cherry-mini { width: 18px; height: 20px; margin-left: 2px; }
+  .tile .ic { width: 58%; height: 58%; }
+  @media (min-width: 721px) and (max-height: 760px) { .tile { --tile: 62px; } }
+  .tile .ic-s { stroke-width: 1.8; }
+  /* the name shows on hover; screen readers get it from aria-label */
+  .tile[data-name]::after { content: attr(data-name); position: absolute; left: 50%; top: calc(100% + 8px); padding: 5px 10px; border-radius: 8px; background: var(--ink); color: var(--paper);
+    font-size: 13px; line-height: 1.3; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -4px) rotate(calc(var(--r, 0deg) * -1)); transition: opacity .18s, transform .18s var(--ease); }
+  .tile[data-name]:hover { z-index: 6; scale: 1.08; }
+  .tile[data-name]:hover::after { opacity: 1; transform: translate(-50%, 0) rotate(calc(var(--r, 0deg) * -1)); }
+  /* tiles near the right edge open their name inwards */
+  .tile--edge[data-name]::after { left: auto; right: 0; transform: translateY(-4px) rotate(calc(var(--r, 0deg) * -1)); }
+  .tile--edge[data-name]:hover::after { transform: rotate(calc(var(--r, 0deg) * -1)); }
+  .tile--place > span { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; padding: 11px 16px 11px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+  .tile--place .ic { width: 18px; height: 18px; color: var(--green); }
   .kicker { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); z-index: 5; display: inline-flex; gap: 12px; align-items: center;
     padding: 14px 28px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font-size: clamp(18px, 2vw, 28px); font-weight: 800; letter-spacing: -.02em; white-space: nowrap;
     opacity: 0; animation: fadeDown .7s var(--ease) .2s forwards; }
@@ -192,13 +202,13 @@
   .xp-head p.lead { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; max-width: 60ch; }
 
   .tl { list-style: none; margin: 0; padding: 0; position: relative; }
-  .tl::before, .tl::after { content: ''; position: absolute; left: 23px; top: 24px; bottom: 24px; width: 2px; background: var(--line); }
-  .tl::after { background: linear-gradient(var(--blue), var(--claude)); transform: scaleY(0); transform-origin: top; transition: transform 1.6s var(--ease) .2s; }
-  .tl.in::after { transform: scaleY(1); }
+  /* each step draws its own line down to the next, fading out of the tile's colour */
+  .tl-item:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 70px; bottom: -6px; width: 2px; border-radius: 2px; background: linear-gradient(var(--bg, var(--ink)), var(--line) 70%); transform: scaleY(0); transform-origin: top; transition: transform .9s var(--ease) .25s; }
+  .tl-item.in::after, html:not(.js) .tl-item::after { transform: scaleY(1); }
   .tl-item { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 18px; padding: 14px 0; }
-  .tl-dot { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); display: grid; place-items: center; transition: background .25s, transform .25s var(--ease); }
-  .tl-dot .ic { width: 22px; height: 22px; }
-  .tl-item:hover .tl-dot { background: var(--yellow); transform: scale(1.08) rotate(-6deg); }
+  .tl-dot { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 14px; background: var(--bg, var(--ink)); color: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 10px 18px -10px rgba(18,18,18,.5); transition: transform .25s var(--ease), box-shadow .25s; }
+  .tl-dot .ic { width: 24px; height: 24px; }
+  .tl-item:hover .tl-dot { transform: translateY(-2px) scale(1.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 16px 22px -10px rgba(18,18,18,.55); }
   .verb { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--claude-ink); display: block; margin-top: 2px; }
   .tl-item h4 { font-size: 18px; letter-spacing: -.01em; margin: 2px 0 4px; }
   .tl-item p { margin: 0; font-size: 15px; color: #333; line-height: 1.5; }
@@ -354,18 +364,21 @@
   .js .marquee-track { animation: none; will-change: transform; }
   .marquee--alt .marquee-track { animation-direction: reverse; }
 
-  /* lineage rail: the page as a DAG */
-  .rail { position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 35; display: none; }
-  .rail ol { position: relative; list-style: none; margin: 0; padding: 12px 7px; display: grid; gap: 20px; border-radius: 999px;
-    background: rgba(242,238,230,.9); border: 1.5px solid var(--ink); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  .rail ol::before, .rail-fill { content: ''; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 2px; margin-left: -1px; background: var(--line); }
-  .rail-fill { background: var(--claude); transform-origin: top; transform: scaleY(var(--p, 0)); }
-  .rail li { position: relative; z-index: 1; }
-  .rail a { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); transition: transform .25s var(--ease), background .2s, border-color .2s; }
-  .rail a.on { background: var(--claude); border-color: var(--claude); transform: scale(1.3); }
-  .rail a span { position: absolute; left: 26px; top: 50%; transform: translate(-6px, -50%); padding: 4px 9px; border-radius: 7px; background: var(--ink); color: var(--paper);
-    font: 700 11.5px var(--mono); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--ease); }
-  .rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+  /* side rail: ticks in the margin after the hero, a labelled menu on hover or keyboard focus */
+  .rail { position: fixed; left: 8px; top: 50%; z-index: 35; display: none; width: 40px; padding: 8px 0; border-radius: 16px; overflow: hidden; border: 1px solid transparent;
+    transform: translate(-12px, -50%); opacity: 0; visibility: hidden; transition: width .28s var(--ease), background .2s, border-color .2s, box-shadow .2s, opacity .25s, transform .25s var(--ease), visibility .25s; }
+  .rail.on { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail a { display: flex; align-items: center; gap: 12px; width: 176px; height: 32px; padding-left: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+  .rail a::before { content: ''; flex: none; width: 12px; height: 3px; margin-right: 12px; border-radius: 2px; background: #807d77; transition: width .25s var(--ease), margin .25s var(--ease), background .2s; }
+  .rail a:hover { color: var(--ink); }
+  .rail a:hover::before { width: 18px; margin-right: 6px; background: var(--ink); }
+  .rail a.on { color: var(--ink); font-weight: 700; }
+  .rail a.on::before { width: 24px; margin-right: 0; background: var(--claude); }
+  .rail a:focus-visible { outline-offset: -3px; border-radius: 12px; }
+  .rail span { white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .rail:hover, .rail:has(a:focus-visible) { width: 176px; background: #fff; border-color: rgba(18,18,18,.09); box-shadow: 0 1px 2px rgba(18,18,18,.07), 0 14px 26px -12px rgba(18,18,18,.32); }
+  .rail:hover span, .rail:has(a:focus-visible) span { opacity: 1; }
   @media (min-width: 1280px) { .rail { display: block; } }
 
   /* ---------- skills: the stack as a warehouse schema ---------- */
@@ -458,11 +471,8 @@
   @media (max-width: 720px) {
     .hero { height: 640px; }
     .avatar { height: min(calc(100% - 96px), calc(100vw * 1000 / 850)); }
-    .pill > span { font-size: 12px; padding: 6px 10px; }
-    .pill .ic { width: 14px; height: 14px; }
-    .pill.mob-hide { display: none; }
-    .pill { left: min(var(--x), calc(100% - var(--w, 118px))); }
-    .pill--claude { --w: 160px; }
+    .tile { --tile: 50px; left: var(--xm, var(--x)); top: var(--ym, var(--y)); }
+    .tile.mob-hide { display: none; }
     .kicker { font-size: 13px; top: 14px; padding: 9px 14px; gap: 7px; box-shadow: 3px 3px 0 var(--ink); border-width: 2px; white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 22px; }
     .hero-status { display: none; }
     .cooking { min-height: 3.2em; }
@@ -528,7 +538,7 @@
   <symbol id="i-git" viewBox="0 0 24 24"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
   <symbol id="i-li" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
-<symbol id="i-claude" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M13.64 10.01L13.93 1.67L12.99 1.54L10.97 9.63ZM14.42 11.10L17.42 5.83L16.68 5.25L12.29 9.44ZM14.55 12.43L21.91 8.50L21.56 7.63L13.53 9.92ZM13.99 13.64L20.05 13.61L20.19 12.67L14.37 10.97ZM12.90 14.42L19.98 18.84L20.57 18.09L14.56 12.29ZM11.57 14.55L14.63 19.78L15.51 19.43L14.08 13.53ZM10.36 13.99L10.07 22.33L11.01 22.46L13.03 14.37ZM9.58 12.90L6.58 18.17L7.32 18.75L11.71 14.56ZM9.45 11.57L2.09 15.50L2.44 16.37L10.47 14.08ZM10.01 10.36L3.95 10.39L3.81 11.33L9.63 13.03ZM11.10 9.58L4.02 5.16L3.43 5.91L9.44 11.71ZM12.43 9.45L9.37 4.22L8.49 4.57L9.92 10.47Z"/></symbol>
+<symbol id="i-claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
 <symbol id="i-cherry" viewBox="0 0 40 50"><path d="M21 4c-2 10-6 18-10 28M21 4c3 10 6 20 8 30" fill="none" stroke="#3d6b2a" stroke-width="2.4" stroke-linecap="round"/><path d="M21 5c5-4 12-3 15 1-5 3-11 3-15-1z" fill="#5a9a3a"/><circle cx="11" cy="38" r="9" fill="#c8102e" stroke="#121212" stroke-width="1.5"/><circle cx="29" cy="39" r="9" fill="#b00d27" stroke="#121212" stroke-width="1.5"/><circle cx="8" cy="35" r="2.2" fill="#fff" opacity=".75"/><circle cx="26" cy="36" r="2.2" fill="#fff" opacity=".75"/></symbol>
 <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h5a3 3 0 0 1 3 3v6"/><path d="M5 9v6a3 3 0 0 0 3 3h8"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
@@ -552,18 +562,29 @@
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+<!-- hero tiles: marks in their own colours -->
+<symbol id="c-py" viewBox="0 0 24 24"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095"/><path fill="#FFCB3D" d="M18.418 6.119v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
+<symbol id="c-snow" viewBox="0 0 24 24"><path fill="#29B5E8" d="M7.602 12.4c.038-.151.076-.304.076-.456 0-.114-.038-.228-.038-.342-.114-.343-.304-.647-.646-.838l-4.87-2.777c-.685-.38-1.56-.152-1.94.533-.381.685-.153 1.56.532 1.94l2.701 1.56-2.701 1.56c-.685.38-.913 1.256-.533 1.94.38.685 1.256.914 1.94.533l4.832-2.777c.343-.267.571-.533.647-.876zm1.332 2.626c-.266-.038-.57.038-.837.19l-4.832 2.777c-.685.38-.913 1.256-.532 1.94.38.686 1.255.914 1.94.533l2.701-1.56v3.12c0 .8.647 1.408 1.446 1.408.799 0 1.407-.647 1.407-1.408v-5.592c0-.761-.57-1.37-1.293-1.408zm4.946-6.088c.266.038.57-.038.837-.19l4.832-2.777c.685-.38.913-1.256.532-1.94-.38-.686-1.255-.914-1.94-.533l-2.701 1.56V1.975c0-.799-.647-1.408-1.446-1.408-.799 0-1.446.609-1.446 1.408V7.53c0 .76.609 1.37 1.332 1.407zM3.265 5.97l4.832 2.777c.266.152.533.19.837.19.723-.038 1.331-.684 1.331-1.407V1.975c0-.799-.646-1.408-1.407-1.408-.799 0-1.446.647-1.446 1.408v3.12l-2.701-1.56c-.685-.38-1.56-.152-1.94.533-.419.646-.19 1.521.494 1.902zm9.093 6.011a.412.412 0 00-.114-.266l-.57-.571a.346.346 0 00-.267-.114.412.412 0 00-.266.114l-.571.57a.411.411 0 00-.114.267c0 .076.038.19.114.267l.57.57a.345.345 0 00.267.114c.076 0 .19-.038.266-.114l.571-.57a.412.412 0 00.114-.267zm1.598.533L11.94 14.53c-.039.038-.153.114-.229.114h-.608a.411.411 0 01-.267-.114L8.82 12.514a.408.408 0 01-.076-.229v-.608c0-.076.038-.19.114-.267l2.016-2.016a.41.41 0 01.267-.114h.608a.41.41 0 01.267.114l2.016 2.016a.347.347 0 01.114.267v.608c-.076.077-.114.19-.19.229zm5.593 5.44l-4.832-2.777c-.266-.152-.57-.19-.837-.152-.723.038-1.332.684-1.332 1.408v5.554c0 .8.647 1.408 1.408 1.408.799 0 1.446-.647 1.446-1.408v-3.12l2.7 1.56c.686.38 1.561.152 1.941-.533.419-.646.19-1.521-.494-1.94zm2.549-7.533l-2.701 1.56 2.7 1.56c.686.38.914 1.256.533 1.94-.38.685-1.255.913-1.94.533l-4.832-2.778a1.644 1.644 0 01-.647-.798c-.037-.153-.076-.305-.076-.457 0-.114.039-.228.039-.342.114-.343.342-.647.646-.837l4.832-2.778c.685-.38 1.56-.152 1.94.533.457.609.19 1.484-.494 1.864"/></symbol>
+<symbol id="c-bq" viewBox="0 0 24 24"><path fill="#8AB4F8" d="M5.676 10.595h2.052v5.244a5.892 5.892 0 0 1-2.052-2.088v-3.156z"/><path fill="#4285F4" d="M23.855 21.431a.504.504 0 0 1 0 .708l-1.716 1.716a.504.504 0 0 1-.708 0l-4.248-4.248a.206.206 0 0 1-.007-.007c-.02-.02-.028-.045-.043-.066a10.736 10.736 0 0 1-6.334 2.065C4.835 21.599 0 16.764 0 10.799S4.835 0 10.8 0s10.799 4.835 10.799 10.8c0 2.369-.772 4.553-2.066 6.333.025.017.052.028.074.05l4.248 4.248zm-5.028-10.632a8.015 8.015 0 1 0-8.028 8.028h.024a8.016 8.016 0 0 0 8.004-8.028z"/><path fill="#8AB4F8" d="M13.967 15.779a6.002 6.002 0 0 0 2.04-2.184v-1.764h-2.04v3.948z"/><path fill="#4285F4" d="M9.467 16.727c.442.057.887.08 1.332.072.4.025.8.025 1.2 0V7.692H9.468v9.035z"/></symbol>
+<symbol id="c-pbi" viewBox="0 0 256 342"><path fill="#DB980F" d="M142.2 341.3V14.2A14.2 14.2 0 0 1 156.4 0h85.4A14.2 14.2 0 0 1 256 14.2v312.9a14.2 14.2 0 0 1-14.2 14.2z"/><path fill="#EFC431" d="M71.1 341.3V99.6a14.2 14.2 0 0 1 14.2-14.2h85.4a14.2 14.2 0 0 1 14.2 14.2v241.7z"/><path fill="#F8DE6D" d="M0 184.9a14.2 14.2 0 0 1 14.2-14.2h85.4a14.2 14.2 0 0 1 14.2 14.2v156.4H14.2A14.2 14.2 0 0 1 0 327.1z"/></symbol>
+<symbol id="c-pg" viewBox="0 0 24 24"><path fill="#336791" d="M2.3710 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zM8.3782 16.9636c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zM10.4722 12.9756-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zM17.8359 17.5481c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zM18.7264 15.9270c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zM19.2959 6.6558c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zM19.5243 13.6695a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zM10.7077 7.5533c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zM18.6382 7.1419c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></symbol>
+<symbol id="c-gcp" viewBox="0 0 256 206"><path fill="#EA4335" d="M170.252 56.819l22.253-22.253 1.483-9.37C153.437-11.677 88.976-7.496 52.421 33.92 42.267 45.423 34.734 59.764 30.717 74.573l7.97-1.123 44.505-7.34 3.436-3.513c19.797-21.742 53.27-24.667 76.128-6.168z"/><path fill="#4285F4" d="M224.205 73.918a100.249 100.249 0 0 0-30.217-48.722l-31.232 31.232a55.515 55.515 0 0 1 20.379 44.037v5.544c15.351 0 27.797 12.445 27.797 27.796 0 15.352-12.446 27.485-27.797 27.485h-55.671l-5.466 5.934v33.34l5.466 5.231h55.671c39.93.311 72.552-31.494 72.863-71.424a72.303 72.303 0 0 0-31.793-60.453"/><path fill="#34A853" d="M71.87 205.796h55.593V161.29H71.87a27.275 27.275 0 0 1-11.399-2.498l-7.887 2.42-22.409 22.253-1.952 7.574c12.567 9.489 27.9 14.825 43.647 14.757"/><path fill="#FBBC05" d="M71.87 61.425C31.94 61.664-.237 94.228.001 134.158a72.301 72.301 0 0 0 28.222 56.881l32.248-32.247c-13.991-6.321-20.208-22.786-13.887-36.776 6.32-13.99 22.786-20.207 36.775-13.887a27.796 27.796 0 0 1 13.887 13.887l32.248-32.247A72.224 72.224 0 0 0 71.87 61.425"/></symbol>
+<symbol id="c-sql" viewBox="0 0 48 48"><path fill="#0F5EA8" d="M5 10v28c0 4 8.5 7 19 7s19-3 19-7V10z"/><path fill="#3B8FDD" d="M5 10v28c0 4 8.5 7 19 7V10z" opacity=".55"/><ellipse cx="24" cy="10" rx="19" ry="7" fill="#9CCBF5"/><text x="24" y="35" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="-.4">SQL</text></symbol>
+<symbol id="c-etl" viewBox="0 0 48 48"><rect x="3" y="5" width="13" height="10" rx="3" fill="#FFB899"/><rect x="3" y="19" width="13" height="10" rx="3" fill="#FF8A5C"/><rect x="3" y="33" width="13" height="10" rx="3" fill="#FFB899"/><path d="M16 10h3a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-3M16 24h13" fill="none" stroke="#C9BFB4" stroke-width="3"/><path fill="#E4512F" d="M29 14.5a3.5 3.5 0 0 1 3.5-3.5H42a3.5 3.5 0 0 1 3.5 3.5v19A3.5 3.5 0 0 1 42 37h-9.5a3.5 3.5 0 0 1-3.5-3.5z"/><path d="m35 19 5 5-5 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="c-dwh" viewBox="0 0 48 48"><path fill="#0B5F68" d="M22.3 4.5a4 4 0 0 1 3.4 0l17 8A4 4 0 0 1 45 16.1V21H3v-4.9a4 4 0 0 1 2.3-3.6z"/><path fill="#16A3B0" d="M3 21h42v20a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path fill="#fff" d="M11 27h26v4H11zM11 33.5h26v4H11zM11 40h26v4H11z"/></symbol>
+<symbol id="c-star" viewBox="0 0 48 48"><path d="M12 12l12 12M36 12L24 24M12 36l12-12M36 36L24 24" stroke="#B9B3F2" stroke-width="3"/><rect x="3" y="3" width="13" height="13" rx="4" fill="#8E86EE"/><rect x="32" y="3" width="13" height="13" rx="4" fill="#8E86EE"/><rect x="3" y="32" width="13" height="13" rx="4" fill="#8E86EE"/><rect x="32" y="32" width="13" height="13" rx="4" fill="#8E86EE"/><rect x="15.5" y="15.5" width="17" height="17" rx="5" fill="#4B3FD1"/></symbol>
+<symbol id="c-tab" viewBox="0 0 24 24"><path fill="#7099A6" d="M11.654 0.174V2.377H9.682v.58h1.972V5.16h.696V2.957h1.97v-.58h-1.97V.174h-.348z"/><path fill="#59879B" d="M17.684 2.436l-.002 1.623v1.623h-2.957v.927h2.957v3.188H18.725l.011-1.582.02-1.576 1.465-.02 1.46-.01v-.927H18.728V2.436h-.522z"/><path fill="#EB912C" d="M5.277 2.496V5.686H2.291v.925H5.277V9.801h.985V6.61h3.013v-.925H6.262V2.496H5.77z"/><path fill="#E8762C" d="M11.363 7.766v3.593H8.06v1.188h3.304v3.596h1.28v-3.596H15.953v-1.188H12.643V7.766h-.637z"/><path fill="#5B6591" d="M21.084 9.316v2.221h-2.012v.811h2.012v2.261h.887v-2.261H24v-.811h-2.029V9.317h-.422z"/><path fill="#7099A6" d="M1.973 9.447V11.621H0v.621H1.973v2.194H2.64v-2.194h2v-.62H2.609V9.446h-.318z"/><path fill="#1F447E" d="M17.682 13.963v3.254h-3.016v.927h3.016v3.217h1.072v-3.216H21.74v-.928H18.754v-3.254h-.533z"/><path fill="#C72035" d="M5.219 13.971v3.246H2.262v.928h2.957v3.189H6.32v-3.189h2.955v-.928H6.32V13.97h-.55z"/><path fill="#5B6591" d="M11.535 18.549l.002 1.103v1.1H9.566v.812h1.971v2.262h.928l.012-1.119.017-1.143H14.463v-.812h-2V18.549h-.465z"/></symbol>
+<symbol id="c-py-dark" viewBox="0 0 24 24"><path fill="#5A9FD4" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095"/><path fill="#FFD43B" d="M18.418 6.119v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
 </defs></svg>
 
-<nav class="rail" aria-label="Page lineage"><ol id="rail">
-  <span class="rail-fill" id="rail-fill" aria-hidden="true"></span>
-  <li><a href="#hero"><span>src.intro</span></a></li>
-  <li><a href="#ai"><span>ai.workflow</span></a></li>
-  <li><a href="#skills"><span>dim.skills</span></a></li>
-  <li><a href="#experience"><span>fct.experience</span></a></li>
-  <li><a href="#work"><span>gold.projects</span></a></li>
-  <li><a href="#certificates"><span>audit.certificates</span></a></li>
-  <li><a href="#papers"><span>ref.papers</span></a></li>
-  <li><a href="#contact"><span>out.contact</span></a></li>
+<nav class="rail" id="rail" aria-label="Page sections"><ol>
+  <li><a href="#ai"><span>AI workflow</span></a></li>
+  <li><a href="#skills"><span>Skills</span></a></li>
+  <li><a href="#experience"><span>Experience</span></a></li>
+  <li><a href="#work"><span>Projects</span></a></li>
+  <li><a href="#certificates"><span>Certificates</span></a></li>
+  <li><a href="#papers"><span>Publications</span></a></li>
+  <li><a href="#contact"><span>Contact</span></a></li>
 </ol></nav>
 
 <header class="top" id="top">
@@ -578,22 +599,22 @@
   <canvas class="hero-net" id="net" aria-hidden="true"></canvas>
   <div class="avatar" id="avatar"><img src="assets/img/avatar-hero.webp" alt="Illustrated avatar of Piyush holding a laptop" width="850" height="1000" fetchpriority="high"></div>
 
-  <div class="pill" style="--x:19%;--y:15%;--r:3deg;--d:20;--i:0;--t:4.6s"><span style="--bg:#29b5e8;--fg:#121212"><svg class="ic ic-f"><use href="#i-snow"/></svg>Snowflake</span></div>
-  <div class="pill" style="--x:6%;--y:23%;--r:-6deg;--d:14;--i:1;--t:5.2s"><span style="--bg:#3776ab"><svg class="ic ic-f"><use href="#i-py"/></svg>Python</span></div>
-  <div class="pill" style="--x:17%;--y:35%;--r:-4deg;--d:-16;--i:2;--t:5.6s"><span style="--bg:#4285f4"><svg class="ic ic-f"><use href="#i-bq"/></svg>BigQuery</span></div>
-  <div class="pill" style="--x:4%;--y:46%;--r:4deg;--d:-10;--i:3;--t:6s"><span style="--bg:#e38c00"><svg class="ic ic-s"><use href="#i-db"/></svg>SQL</span></div>
-  <div class="pill mob-hide" style="--x:14%;--y:57%;--r:-3deg;--d:12;--i:4;--t:6.4s"><span style="--bg:#ff694a;--fg:#121212"><svg class="ic ic-s"><use href="#i-flow"/></svg>ETL / ELT</span></div>
-  <div class="pill mob-hide" style="--x:3%;--y:67%;--r:5deg;--d:-8;--i:5;--t:5.4s"><span style="--bg:#5fcf9a;--fg:#121212"><svg class="ic ic-s"><use href="#i-pin"/></svg>Bhopal, India</span></div>
-  <div class="pill" style="--x:75%;--y:16%;--r:5deg;--d:-18;--i:6;--t:5s;--w:120px"><span style="--bg:#f2c811;--fg:#121212"><svg class="ic ic-f"><use href="#i-pbi"/></svg>Power BI</span></div>
-  <div class="pill mob-hide" style="--x:63%;--y:25%;--r:-4deg;--d:24;--i:7;--t:4.4s"><span style="--bg:#121212;--fg:#f2eee6"><svg class="ic ic-s"><use href="#i-layers"/></svg>Data Modelling &amp; Schema</span></div>
-  <div class="pill" style="--x:82%;--y:37%;--r:-5deg;--d:14;--i:8;--t:5.8s"><span style="--bg:#1f6fb2"><svg class="ic ic-f"><use href="#i-tab"/></svg>Tableau</span></div>
-  <div class="pill pill--claude" style="--x:60%;--y:47%;--r:6deg;--d:-22;--i:9;--t:4.2s"><span><svg class="ic ic-f"><use href="#i-claude"/></svg>Claude</span></div>
-  <div class="pill mob-hide" style="--x:76%;--y:58%;--r:4deg;--d:-12;--i:10;--t:6.2s"><span style="--bg:#7b3fe4"><svg class="ic ic-s"><use href="#i-dax"/></svg>DAX</span></div>
-  <div class="pill mob-hide" style="--x:88%;--y:66%;--r:-3deg;--d:18;--i:11;--t:4.8s"><span style="--bg:#217346"><svg class="ic ic-f"><use href="#i-xl"/></svg>Excel</span></div>
-  <div class="pill mob-hide" style="--x:20%;--y:70%;--r:-4deg;--d:16;--i:12;--t:5.3s"><span style="--bg:#336791"><svg class="ic ic-f"><use href="#i-pg"/></svg>PostgreSQL</span></div>
-  <div class="pill mob-hide" style="--x:7%;--y:78%;--r:3deg;--d:-14;--i:13;--t:4.9s"><span style="--bg:#c2185b"><svg class="ic ic-s"><use href="#i-chart"/></svg>Statistics</span></div>
-  <div class="pill mob-hide" style="--x:65%;--y:69%;--r:5deg;--d:20;--i:14;--t:5.7s"><span style="--bg:#db4437"><svg class="ic ic-f"><use href="#i-gcp"/></svg>GCP</span></div>
-  <div class="pill mob-hide" style="--x:78%;--y:78%;--r:-4deg;--d:-16;--i:15;--t:6.1s"><span style="--bg:#0e7c86"><svg class="ic ic-s"><use href="#i-table"/></svg>Data Warehouse</span></div>
+  <div class="tile" role="img" aria-label="Snowflake" data-name="Snowflake" style="--x:20%;--y:16%;--r:4deg;--d:12;--i:0;--t:4.6s;--xm:27%;--ym:16%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-snow"/></svg></span></div>
+  <div class="tile" role="img" aria-label="Python" data-name="Python" style="--x:7%;--y:20%;--r:-6deg;--d:8;--i:1;--t:5.2s;--xm:5%;--ym:18%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-py"/></svg></span></div>
+  <div class="tile" role="img" aria-label="BigQuery" data-name="BigQuery" style="--x:18%;--y:34.5%;--r:-4deg;--d:10;--i:2;--t:5.6s;--xm:4%;--ym:31%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-bq"/></svg></span></div>
+  <div class="tile" role="img" aria-label="SQL" data-name="SQL" style="--x:4.5%;--y:41.5%;--r:5deg;--d:6;--i:3;--t:6s;--xm:5%;--ym:45%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-sql"/></svg></span></div>
+  <div class="tile mob-hide" role="img" aria-label="ETL / ELT" data-name="ETL / ELT" style="--x:16%;--y:53.5%;--r:-3deg;--d:8;--i:4;--t:6.4s"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-etl"/></svg></span></div>
+  <div class="tile tile--place mob-hide" style="--x:3%;--y:66.5%;--r:4deg;--d:5;--i:5;--t:5.4s"><span><svg class="ic ic-s" aria-hidden="true"><use href="#i-pin"/></svg>Bhopal, India</span></div>
+  <div class="tile" role="img" aria-label="Power BI" data-name="Power BI" style="--x:73%;--y:15.5%;--r:5deg;--d:-12;--i:6;--t:5s;--xm:72%;--ym:17%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-pbi"/></svg></span></div>
+  <div class="tile tile--edge mob-hide" role="img" aria-label="Data Modelling &amp; Schema" data-name="Data Modelling &amp; Schema" style="--x:87%;--y:19%;--r:-5deg;--d:-8;--i:7;--t:4.4s"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-star"/></svg></span></div>
+  <div class="tile" role="img" aria-label="Tableau" data-name="Tableau" style="--x:81.5%;--y:33.5%;--r:-5deg;--d:-8;--i:8;--t:5.8s;--xm:80%;--ym:30%"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-tab"/></svg></span></div>
+  <div class="tile" role="img" aria-label="Claude" data-name="Claude" style="--x:66%;--y:35%;--r:6deg;--d:-13;--i:9;--t:4.2s;--xm:49%;--ym:15%;--c:#d97757"><span><svg class="ic ic-f" aria-hidden="true"><use href="#i-claude"/></svg></span></div>
+  <div class="tile mob-hide" role="img" aria-label="DAX" data-name="DAX" style="--x:73%;--y:50.5%;--r:4deg;--d:-10;--i:10;--t:6.2s;--c:#7b3fe4"><span><svg class="ic ic-s" aria-hidden="true"><use href="#i-dax"/></svg></span></div>
+  <div class="tile tile--edge" role="img" aria-label="Excel" data-name="Excel" style="--x:89%;--y:52%;--r:-4deg;--d:-7;--i:11;--t:4.8s;--xm:83%;--ym:44%;--c:#217346"><span><svg class="ic ic-f" aria-hidden="true"><use href="#i-xl"/></svg></span></div>
+  <div class="tile mob-hide" role="img" aria-label="PostgreSQL" data-name="PostgreSQL" style="--x:18.5%;--y:76%;--r:-4deg;--d:9;--i:12;--t:5.3s"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-pg"/></svg></span></div>
+  <div class="tile mob-hide" role="img" aria-label="Statistics" data-name="Statistics" style="--x:7%;--y:79.5%;--r:4deg;--d:6;--i:13;--t:4.9s;--c:#c2185b"><span><svg class="ic ic-s" aria-hidden="true"><use href="#i-chart"/></svg></span></div>
+  <div class="tile mob-hide" role="img" aria-label="Google Cloud" data-name="Google Cloud" style="--x:78.5%;--y:66%;--r:5deg;--d:-9;--i:14;--t:5.7s"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-gcp"/></svg></span></div>
+  <div class="tile tile--edge mob-hide" role="img" aria-label="Data Warehouse" data-name="Data Warehouse" style="--x:89%;--y:77.5%;--r:-4deg;--d:-7;--i:15;--t:6.1s"><span><svg class="ic ic-f" aria-hidden="true"><use href="#c-dwh"/></svg></span></div>
   <div class="hero-status" aria-hidden="true"><i></i><span id="hs">pipeline: bronze → silver → <b>gold</b></span></div>
   <div class="hero-status hero-status--r" aria-hidden="true">last run: <b>47 checks · 0 FAIL</b></div>
 </section>
@@ -837,13 +858,13 @@
         <p class="lead">Co-built a fully automated cohort analytics system from scratch: CRM extraction, mapping to the enterprise data warehouse in BigQuery, and a live dashboard.</p>
       </div>
       <ol class="tl" id="tl">
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic" style="fill:url(#pyGrad)"><use href="#i-py"/></svg></span><div><span class="verb">Engineered</span><h4>The ETL pipeline</h4><p>Python pipeline that loaded 8M+ rows (134+ columns) for multiple products from Sticky.io CRM CSVs into BigQuery in chunks, with automatic schema detection. Also extracted data from the client's ERP database into BigQuery.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>End-to-end row-count validation</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#3178c6"><use href="#i-star"/></svg></span><div><span class="verb">Co-designed</span><h4>The BigQuery warehouse</h4><p>Star schema: a transaction fact table plus dimensions for customer, plan, channel, country, campaign, affiliate ID, exchange rate and returns.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>KPIs tracked across 6 subscription plans</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#7b3fe4"><use href="#i-layers"/></svg></span><div><span class="verb">Modelled</span><h4>The data model</h4><p>Mapped raw source fields to business entities, then related one transaction fact table to its dimensions so every KPI reads from the same model.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>1 fact table, 8 dimensions</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#e38c00"><use href="#i-db"/></svg></span><div><span class="verb">Wrote</span><h4>The cohort SQL</h4><p>BigQuery SQL for cohort retention, churn %, net and gross ARPU, LTV, refund analysis and rebill-cycle modelling across Facebook, TikTok, Google Ads and more.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>5+ marketing channels</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-f" style="color:#0f9d58"><use href="#i-sheets"/></svg></span><div><span class="verb">Automated</span><h4>The live dashboard</h4><p>Google Sheets dashboard on Apps Script and the BigQuery API, with filters for plan, country, affiliate ID and cohort month, and one-click refresh.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>~70% less manual reporting</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#ff694a"><use href="#i-flow"/></svg></span><div><span class="verb">Integrated</span><h4>Spend attribution</h4><p>Brought marketing spend in through Stitch and mapped affiliate attribution into CAC and LTV.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Channel-level ROI analysis</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#c8102e"><use href="#i-file"/></svg></span><div><span class="verb">Documented</span><h4>The pipeline, model and KPIs</h4><p>Documented how data moves from source to dashboard, what each table holds and how the KPIs are defined.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Written for the people who rely on it</span></div></li>
+        <li class="tl-item rv" style="--bg:#14263b"><span class="tl-dot"><svg class="ic" aria-hidden="true"><use href="#c-py-dark"/></svg></span><div><span class="verb">Engineered</span><h4>The ETL pipeline</h4><p>Python pipeline that loaded 8M+ rows (134+ columns) for multiple products from Sticky.io CRM CSVs into BigQuery in chunks, with automatic schema detection. Also extracted data from the client's ERP database into BigQuery.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>End-to-end row-count validation</span></div></li>
+        <li class="tl-item rv" style="--bg:#3178c6"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-star"/></svg></span><div><span class="verb">Co-designed</span><h4>The BigQuery warehouse</h4><p>Star schema: a transaction fact table plus dimensions for customer, plan, channel, country, campaign, affiliate ID, exchange rate and returns.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>KPIs tracked across 6 subscription plans</span></div></li>
+        <li class="tl-item rv" style="--bg:#7b3fe4"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-layers"/></svg></span><div><span class="verb">Modelled</span><h4>The data model</h4><p>Mapped raw source fields to business entities, then related one transaction fact table to its dimensions so every KPI reads from the same model.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>1 fact table, 8 dimensions</span></div></li>
+        <li class="tl-item rv" style="--bg:#d9820f"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-db"/></svg></span><div><span class="verb">Wrote</span><h4>The cohort SQL</h4><p>BigQuery SQL for cohort retention, churn %, net and gross ARPU, LTV, refund analysis and rebill-cycle modelling across Facebook, TikTok, Google Ads and more.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>5+ marketing channels</span></div></li>
+        <li class="tl-item rv" style="--bg:#0b8a4c"><span class="tl-dot"><svg class="ic ic-f" aria-hidden="true"><use href="#i-sheets"/></svg></span><div><span class="verb">Automated</span><h4>The live dashboard</h4><p>Google Sheets dashboard on Apps Script and the BigQuery API, with filters for plan, country, affiliate ID and cohort month, and one-click refresh.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>~70% less manual reporting</span></div></li>
+        <li class="tl-item rv" style="--bg:#e4512f"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-flow"/></svg></span><div><span class="verb">Integrated</span><h4>Spend attribution</h4><p>Brought marketing spend in through Stitch and mapped affiliate attribution into CAC and LTV.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Channel-level ROI analysis</span></div></li>
+        <li class="tl-item rv" style="--bg:#c8102e"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-file"/></svg></span><div><span class="verb">Documented</span><h4>The pipeline, model and KPIs</h4><p>Documented how data moves from source to dashboard, what each table holds and how the KPIs are defined.</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Written for the people who rely on it</span></div></li>
       </ol>
     </div>
     <aside class="xp-side">
@@ -1003,11 +1024,11 @@
     <div>
       <p class="h3-label rv">Academic timeline</p>
       <ol class="tl">
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#3178c6"><use href="#i-cap"/></svg></span><div><span class="verb">2022</span><h4>Started B.Tech, AI &amp; Robotics</h4><p>Madhav Institute of Technology &amp; Science (MITS), Gwalior</p></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#e38c00"><use href="#i-chart"/></svg></span><div><span class="verb">Jan – Apr 2025</span><h4>Data Analytics with Python</h4><p>NPTEL · IIT Roorkee</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite · 70%</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#22a35a"><use href="#i-db"/></svg></span><div><span class="verb">Aug – Oct 2025</span><h4>Big Data Computing</h4><p>NPTEL · IIT Kanpur</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite, top 5% · 92%</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#7b3fe4"><use href="#i-target"/></svg></span><div><span class="verb">Feb – Apr 2026</span><h4>Recommender Systems</h4><p>NPTEL · IIT Kharagpur</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite · 65%</span></div></li>
-        <li class="tl-item rv"><span class="tl-dot"><svg class="ic ic-s" style="color:#b4532f"><use href="#i-cap"/></svg></span><div><span class="verb">May 2026</span><h4>Completed B.Tech, AI &amp; Robotics</h4><p>Machine Learning · Deep Learning · Data Analytics · Data Engineering · Feature Engineering</p><span class="gpa">7.8<small>CGPA</small></span></div></li>
+        <li class="tl-item rv" style="--bg:#3178c6"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-cap"/></svg></span><div><span class="verb">2022</span><h4>Started B.Tech, AI &amp; Robotics</h4><p>Madhav Institute of Technology &amp; Science (MITS), Gwalior</p></div></li>
+        <li class="tl-item rv" style="--bg:#d9820f"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-chart"/></svg></span><div><span class="verb">Jan – Apr 2025</span><h4>Data Analytics with Python</h4><p>NPTEL · IIT Roorkee</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite · 70%</span></div></li>
+        <li class="tl-item rv" style="--bg:#1d7f48"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-db"/></svg></span><div><span class="verb">Aug – Oct 2025</span><h4>Big Data Computing</h4><p>NPTEL · IIT Kanpur</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite, top 5% · 92%</span></div></li>
+        <li class="tl-item rv" style="--bg:#7b3fe4"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-target"/></svg></span><div><span class="verb">Feb – Apr 2026</span><h4>Recommender Systems</h4><p>NPTEL · IIT Kharagpur</p><span class="tag-res"><svg class="ic ic-s"><use href="#i-check"/></svg>Elite · 65%</span></div></li>
+        <li class="tl-item rv" style="--bg:#b4532f"><span class="tl-dot"><svg class="ic ic-s" aria-hidden="true"><use href="#i-cap"/></svg></span><div><span class="verb">May 2026</span><h4>Completed B.Tech, AI &amp; Robotics</h4><p>Machine Learning · Deep Learning · Data Analytics · Data Engineering · Feature Engineering</p><span class="gpa">7.8<small>CGPA</small></span></div></li>
       </ol>
     </div>
   </div>
@@ -1059,13 +1080,12 @@
   });
   let lastY = scrollY, boost = 0;
 
-  /* ---------- header, progress bar, lineage rail ---------- */
-  const header = $('#top'), bar = $('#progress'), railFill = $('#rail-fill');
+  /* ---------- header, progress bar ---------- */
+  const header = $('#top'), bar = $('#progress');
   const onScroll = () => {
     const y = scrollY, max = document.body.scrollHeight - innerHeight, p = max > 0 ? y / max : 0;
     header.classList.toggle('scrolled', y > 8);
     bar.style.transform = `scaleX(${p})`;
-    railFill.style.setProperty('--p', p);
     boost = Math.min(boost + Math.abs(y - lastY) * .04, 6);
     lastY = y;
   };
@@ -1105,51 +1125,69 @@
     hero.addEventListener('pointerleave', () => { mx = my = 0; hero.style.setProperty('--mx', 0); hero.style.setProperty('--my', 0); });
   }
 
-  /* ---------- hero: data pipelines flowing into the laptop ---------- */
+  /* ---------- hero: a few quiet threads, each carrying the file types of an analytics workflow to the laptop; one colour per family ---------- */
   const cv = $('#net'), cx = cv.getContext('2d');
-  const colors = ['#29b5e8', '#3776ab', '#4285f4', '#e38c00', '#f2c811', '#d97757', '#22a35a', '#7b3fe4', '#1f6fb2'];
-  let W = 0, H = 0, pipes = [], heroOn = true;
+  /* #17693c sheets and delimited; #1f6fb2 columnar; #7b3fe4 markup and semi-structured; #121212 archives and logs; #b4532f code; #c8102e reports; #a3154c documents; #0e7c86 databases; #8a6400 BI workbooks */
+  const types = [
+    ['.csv', '#17693c'], ['.parquet', '#1f6fb2'], ['.json', '#7b3fe4'], ['.zip', '#121212'],
+    ['.sql', '#b4532f'], ['.xlsx', '#17693c'], ['.pdf', '#c8102e'], ['.db', '#0e7c86'],
+    ['.ipynb', '#b4532f'], ['.xml', '#7b3fe4'], ['.pbix', '#8a6400'], ['.gz', '#121212'],
+    ['.docx', '#a3154c'], ['.avro', '#1f6fb2'], ['.py', '#b4532f'], ['.tsv', '#17693c'],
+    ['.yaml', '#7b3fe4'], ['.ppt', '#c8102e'], ['.sqlite', '#0e7c86'], ['.orc', '#1f6fb2'],
+    ['.log', '#121212'], ['.twbx', '#8a6400'], ['.jsonl', '#7b3fe4'], ['.txt', '#a3154c'],
+    ['.duckdb', '#0e7c86'], ['.html', '#7b3fe4'], ['.tar', '#121212'], ['.pkl', '#b4532f']
+  ];
+  const GAP = 420;              // px between file types on a thread: lower = more frequent
+  let next = 0;
+  /* next type in the cycle that is not already on this thread */
+  const pick = used => { let n; do n = types[next++ % types.length]; while (used.some(v => v.type === n)); return n; };
+  let W = 0, H = 0, pipes = [], boxes = [], heroOn = true;
+  /* 0 on a tile, 1 once 18px clear of it: words dissolve instead of being cut off */
+  const clear = (x, y) => boxes.reduce((m, b) => Math.min(m, Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) / 18), 1);
   const bez = (p, t) => {
     const u = 1 - t;
     return [u*u*u*p[0] + 3*u*u*t*p[2] + 3*u*t*t*p[4] + t*t*t*p[6], u*u*u*p[1] + 3*u*u*t*p[3] + 3*u*t*t*p[5] + t*t*t*p[7]];
   };
+  /* how far t must move to travel px along the curve, so spacing and speed stay even */
+  const step = (p, t, px) => { const a = bez(p, t), b = bez(p, t + .002); return px * .002 / Math.hypot(b[0] - a[0], b[1] - a[1]); };
   const build = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = hero.clientWidth; H = hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const tx = W / 2, ty = H * .66, n = W < 720 ? 6 : 10;
-    pipes = Array.from({ length: n }, (_, i) => {
-      const left = i % 2 === 0, k = Math.floor(i / 2) / Math.ceil(n / 2);
-      const sx = left ? -30 : W + 30, sy = H * (.12 + k * .8);
-      const ex = tx + (left ? -1 : 1) * (18 + (i % 3) * 14), ey = ty + ((i % 4) - 1.5) * 16;
-      const c1x = sx + (left ? 1 : -1) * W * .28, c2x = ex + (left ? -1 : 1) * W * .2;
-      return { p: [sx, sy, c1x, sy, c2x, ey, ex, ey], c: colors[i % colors.length],
-        packets: Array.from({ length: 3 }, (_, j) => ({ t: j / 3 + Math.random() * .2, v: .05 + Math.random() * .06 })) };
+    cx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    boxes = $$('.tile').filter(e => e.offsetWidth).map(e => [e.offsetLeft - 6, e.offsetTop - 10, e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]);
+    pipes = Array.from({ length: 6 }, (_, i) => {
+      const dir = i % 2 ? 1 : -1, k = i >> 1;
+      const sx = W / 2 + dir * (W / 2 + 30), sy = H * (.2 + k * .29), ex = W / 2 + dir * 24, ey = H * .66 + (k - 1) * 24;
+      const p = [sx, sy, sx - dir * W * .28, sy, ex + dir * W * .2, ey, ex, ey];
+      const even = [];             // t at every 5px along the curve
+      for (let t = 0; t < 1; t += step(p, t, 5)) even.push(t);
+      const n = Math.max(1, Math.min(3, Math.round(even.length * 5 / GAP))), vals = [];
+      for (let j = 0; j < n; j++) vals.push({ t: even[Math.floor((j + i * .37 % 1) / n * even.length)], type: pick(vals) });
+      return { p, dir, vals };
     });
   };
   const draw = dt => {
     cx.clearRect(0, 0, W, H);
-    cx.fillStyle = 'rgba(18,18,18,.10)';
-    for (let x = 28; x < W; x += 56) for (let y = 28; y < H; y += 56) { cx.fillRect(x - 3, y - .5, 6, 1); cx.fillRect(x - .5, y - 3, 1, 6); }
-    const ox = mx * 10, oy = my * 6;
-    cx.save(); cx.translate(ox, oy);
-    cx.lineWidth = 1.5; cx.setLineDash([4, 7]);
-    pipes.forEach(pp => {
-      const p = pp.p;
-      cx.strokeStyle = 'rgba(18,18,18,.16)';
-      cx.beginPath(); cx.moveTo(p[0], p[1]); cx.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); cx.stroke();
-    });
-    cx.setLineDash([]);
-    pipes.forEach(pp => pp.packets.forEach(k => {
-      k.t += k.v * dt; if (k.t > 1) k.t -= 1;
-      const [x, y] = bez(pp.p, k.t), a = k.t > .85 ? (1 - k.t) / .15 : Math.min(1, k.t / .08);
-      cx.globalAlpha = a;
-      cx.fillStyle = pp.c; cx.strokeStyle = '#121212'; cx.lineWidth = 1.5;
-      cx.beginPath(); cx.roundRect ? cx.roundRect(x - 5, y - 5, 10, 10, 3) : cx.rect(x - 5, y - 5, 10, 10); cx.fill(); cx.stroke();
-      for (let q = 1; q <= 3; q++) {
-        const [tx2, ty2] = bez(pp.p, Math.max(0, k.t - q * .012));
-        cx.globalAlpha = a * (.35 - q * .1); cx.fillRect(tx2 - 2, ty2 - 2, 4, 4);
+    cx.save(); cx.translate(mx * 10, my * 6);
+    cx.strokeStyle = 'rgba(18,18,18,.13)'; cx.lineWidth = 1;
+    pipes.forEach(({ p }) => { cx.beginPath(); cx.moveTo(p[0], p[1]); cx.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); cx.stroke(); });
+    pipes.forEach(pp => pp.vals.forEach(v => {
+      v.t += step(pp.p, v.t, 42 * dt);
+      if (v.t >= 1) { v.t = 0; v.type = pick(pp.vals); }
+      const [text, color] = v.type, at = [];
+      /* left threads lead with the last character, right threads with the first, so both read left to right */
+      const ch = i => text[pp.dir < 0 ? text.length - 1 - i : i];
+      for (let t = v.t; at.length < text.length && t > 0; t -= step(pp.p, t, 8.4)) {
+        const a = bez(pp.p, t), b = bez(pp.p, t + .002);
+        at.push([a[0], a[1], Math.atan2((a[1] - b[1]) * pp.dir, (a[0] - b[0]) * pp.dir)]);
       }
+      const put = (fn, i, a) => { const [x, y, r] = at[i]; cx.save(); cx.globalAlpha = a * clear(x, y); cx.translate(x, y); cx.rotate(r); cx[fn](ch(i), 0, 0); cx.restore(); };
+      /* the paper-coloured halo lifts the characters off their thread */
+      cx.strokeStyle = '#f2eee6'; cx.lineWidth = 4;
+      at.forEach((_, i) => put('strokeText', i, 1));
+      cx.fillStyle = color;
+      at.forEach((_, i) => put('fillText', i, .9));
     }));
     cx.globalAlpha = 1; cx.restore();
   };
@@ -1336,7 +1374,7 @@
     bubble.classList.add('swap');
     setTimeout(() => { bubble.textContent = txt; bubble.classList.remove('swap'); }, reduce ? 0 : 250);
   };
-  new IntersectionObserver(([en]) => dock.classList.toggle('on', !en.isIntersecting), { threshold: .25 }).observe(hero);
+  new IntersectionObserver(([en]) => [dock, $('#rail')].forEach(el => el.classList.toggle('on', !en.isIntersecting)), { threshold: .25 }).observe(hero);
   const navLinks = $$('nav.links a, #rail a');
   const secIO = new IntersectionObserver(entries => {
     entries.forEach(en => {
